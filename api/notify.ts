@@ -1,13 +1,81 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import nodemailer from 'nodemailer';
-import {
-  checkRateLimit,
-  getClientIp,
-  escapeHtml,
-  sanitizeSingleLine,
-  sanitizeMultiLine,
-  isValidEmail,
-} from '../src/lib/api-helpers';
+
+// NOTE: Intentionally self-contained (zero relative imports from ../src/lib)
+// so Vercel's Node.js 24 ESM serverless runtime never fails with ERR_MODULE_NOT_FOUND.
+
+interface RateLimitResult {
+  allowed: boolean;
+  retryAfterSeconds: number;
+}
+
+interface Bucket {
+  count: number;
+  resetAt: number;
+}
+
+const buckets = new Map<string, Bucket>();
+const MAX_BUCKETS = 2000;
+
+function checkRateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
+  const now = Date.now();
+  if (buckets.size > MAX_BUCKETS) {
+    for (const [k, v] of buckets) {
+      if (v.resetAt <= now) buckets.delete(k);
+    }
+  }
+  const existing = buckets.get(key);
+  if (!existing || existing.resetAt <= now) {
+    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    return { allowed: true, retryAfterSeconds: Math.ceil(windowMs / 1000) };
+  }
+  if (existing.count >= limit) {
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+    };
+  }
+  existing.count += 1;
+  return {
+    allowed: true,
+    retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+  };
+}
+
+function getClientIp(headers: Record<string, string | string[] | undefined>, fallback?: string): string {
+  const forwarded = headers['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim();
+  }
+  if (Array.isArray(forwarded) && forwarded[0]) {
+    return forwarded[0].split(',')[0].trim();
+  }
+  return fallback || 'unknown';
+}
+
+function escapeHtml(str: unknown): string {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function sanitizeSingleLine(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
+}
+
+function sanitizeMultiLine(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLen);
+}
+
+function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 160;
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
@@ -25,13 +93,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    const rawName = sanitizeSingleLine(req.body?.name, 100);
-    const rawEmail = sanitizeSingleLine(req.body?.email, 160);
-    const rawPhone = sanitizeSingleLine(req.body?.phone, 50);
-    const rawCompany = sanitizeSingleLine(req.body?.company, 100);
-    const rawPkg = sanitizeSingleLine(req.body?.package, 100);
-    const rawMethod = sanitizeSingleLine(req.body?.preferredMethod, 20);
-    const rawMessage = sanitizeMultiLine(req.body?.message, 2000);
+    let body: any = req.body;
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        return res.status(400).json({ status: 'error', message: 'Invalid JSON body.' });
+      }
+    }
+
+    const rawName = sanitizeSingleLine(body?.name, 100);
+    const rawEmail = sanitizeSingleLine(body?.email, 160);
+    const rawPhone = sanitizeSingleLine(body?.phone, 50);
+    const rawCompany = sanitizeSingleLine(body?.company, 100);
+    const rawPkg = sanitizeSingleLine(body?.package, 100);
+    const rawMethod = sanitizeSingleLine(body?.preferredMethod, 20);
+    const rawMessage = sanitizeMultiLine(body?.message, 2000);
 
     if (!rawName || !rawEmail || !rawPhone || !rawPkg) {
       return res.status(400).json({ status: 'error', message: 'Please complete all required fields.' });

@@ -1,12 +1,154 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenAI } from '@google/genai';
-import { getSystemInstruction } from '../src/lib/ai-prompt';
-import {
-  checkRateLimit,
-  getClientIp,
-  sanitizeSingleLine,
-  buildValidatedInteractionInput,
-} from '../src/lib/api-helpers';
+
+// NOTE: Intentionally self-contained (zero relative imports from ../src/lib)
+// so Vercel's Node.js 24 ESM serverless runtime never fails with ERR_MODULE_NOT_FOUND.
+
+interface RateLimitResult {
+  allowed: boolean;
+  retryAfterSeconds: number;
+}
+
+interface Bucket {
+  count: number;
+  resetAt: number;
+}
+
+const buckets = new Map<string, Bucket>();
+const MAX_BUCKETS = 2000;
+
+function checkRateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
+  const now = Date.now();
+  if (buckets.size > MAX_BUCKETS) {
+    for (const [k, v] of buckets) {
+      if (v.resetAt <= now) buckets.delete(k);
+    }
+  }
+  const existing = buckets.get(key);
+  if (!existing || existing.resetAt <= now) {
+    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    return { allowed: true, retryAfterSeconds: Math.ceil(windowMs / 1000) };
+  }
+  if (existing.count >= limit) {
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+    };
+  }
+  existing.count += 1;
+  return {
+    allowed: true,
+    retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+  };
+}
+
+function getClientIp(headers: Record<string, string | string[] | undefined>, fallback?: string): string {
+  const forwarded = headers['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim();
+  }
+  if (Array.isArray(forwarded) && forwarded[0]) {
+    return forwarded[0].split(',')[0].trim();
+  }
+  return fallback || 'unknown';
+}
+
+function sanitizeSingleLine(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
+}
+
+function sanitizeMultiLine(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLen);
+}
+
+interface InteractionStepInput {
+  type: 'user_input' | 'model_output';
+  content: { type: 'text'; text: string }[];
+}
+
+function buildValidatedInteractionInput(rawMessages: unknown, rawUserMessage: unknown): {
+  input: InteractionStepInput[];
+  error?: string;
+} {
+  const userMessage = sanitizeMultiLine(rawUserMessage, 1000);
+  if (!userMessage) {
+    return { input: [], error: 'Message cannot be empty.' };
+  }
+
+  const recentHistory: InteractionStepInput[] = (Array.isArray(rawMessages) ? rawMessages : [])
+    .filter((m: any) => m && typeof m.content === 'string' && m.content.trim().length > 0)
+    .slice(-10)
+    .map((m: any) => ({
+      type: m.role === 'assistant' || m.role === 'model' ? 'model_output' : 'user_input',
+      content: [{ type: 'text', text: m.content.trim().slice(0, 1200) }],
+    }));
+
+  while (recentHistory.length > 0 && recentHistory[0].type === 'model_output') {
+    recentHistory.shift();
+  }
+
+  return {
+    input: [
+      ...recentHistory,
+      { type: 'user_input', content: [{ type: 'text', text: userMessage }] },
+    ],
+  };
+}
+
+function getSystemInstruction(dateStr: string, currentAge: number): string {
+  return `You are Nafyad AI, the official digital representative for Nafyad (NafTech). Answer clearly, concisely, and factually using simple, conversational English.
+
+RESPONSE RULES (CRITICAL):
+- Keep answers to 2-3 short lines unless explicitly asked to elaborate or list links. Only share details relevant to the question.
+- Plain text only: NEVER use markdown bold (**), markdown bullets (- or *), or emdashes (use hyphens - or colons : instead).
+- Use single line breaks and fitting emojis as visual highlights (🚀, 📱, 🎥, 💬, 🎮, ⚽, 📧).
+- Avoid buzzwords like "spatial styling", "dynamic templates", or "interactive dashboards". Describe site features literally (edited videos, this chat box, blurred partnership packages, client reviews).
+
+TIME CONTEXT:
+- Today is ${dateStr}. Born May 27, 2001. Exact current age: ${currentAge} (turns ${currentAge + 1} on May 27).
+
+PROFILE & BACKGROUND:
+- Name: Nafyad Dechasa Geleta (preferred: Naf). "Nafyad" in Afaan Oromo means "Think for me" / "Think for someone".
+- Location: Originally from Adama; relocated to Addis Ababa around March 21, 2026.
+- Education: B.S. in Computer Science, Unity University (3.9 CGPA). Built Effoy rental platform (https://effoy.onrender.com) in uni. Schools: Nafyad School, Holy Angels, Excel School, Hawas School. First laptop: 15" Toshiba in Grade 7 (Rank 1 reward). First code: "hello world". Started coding 2nd yr uni, content 3rd yr.
+- Personality & Hobbies: Pure CS geek, loves system-building. Childhood dream: astronomer; favorite planet: Mars; gives space talks at schools. Huge Manchester United fan and plays football (goalkeeper). Played 100+ video games (top 3: Uncharted 4, GTA V, God of War 2018). Windows & Android loyalist (jokes "iPhones are for selfie people!"). Fuel: Firfir and sugar-free hot coffee. Wants a dog in the future. Casually in a relationship (keep details private).
+- Inspirations: "Tech talk by Solomon" (Solomon Kassa, EBS TV), Elon Musk, MKBHD, Mrwhosetheboss. Beginner advice: "Start from what you got in your home... be consistent, and keep a burning hunger to learn, fail, and improve." Vision: become East Africa's top tech creator & brand partner.
+
+NAFTECH BUSINESS, GEAR & STYLE:
+- Launched Sep 2024. Multi-lane brand: content creation, crypto futures trading, AI projects, software tools. Works fully remote with remote editors/tech staff (no physical office). Can deliver short-form videos in 1 day. Accepts CBE, Telebirr, and local gateways.
+- Gear & Tools: HP 15" laptop (AMD Ryzen, Radeon, 16GB RAM, SSD), Samsung phone, neck mic, 21" ring light; edits in Adobe Premiere Pro & CapCut; primary tech news from X.
+- Pillars: TechTruth (AI, robotics, chatbots), Cryptospace (blockchain, crypto), Spaceverse (aerospace, satellites).
+- Style: Hook-first, metric-driven retention, structured Hook -> Build -> Payoff -> CTA. Advocates local Ethiopian tech assembly (e.g., locally assembled CL-870 drone).
+
+METRICS & PLATFORMS (219K+ combined / 219,000 followers | 500+ videos created):
+- 📱 TikTok: https://www.tiktok.com/@nafyad_ (104K followers, 12.7M views, 870.2K likes, 22.4K comments, 110K profile views)
+- 🎥 YouTube: https://www.youtube.com/@NafTech00 (50K subscribers, shorts & tech deep-dives)
+- 📸 Instagram: https://www.instagram.com/n.a.f.y.a.d/ (11K followers, 500K views)
+- 💙 Facebook: https://web.facebook.com/profile.php?id=61575207906389 (54K followers)
+- 💬 Telegram DM: https://t.me/SnollyGhost | 🟢 WhatsApp DM: https://wa.me/251909563789
+- 📧 Email/Business Inquiries: Direct users to the Contact Form on this portfolio site (https://www.nafyad.tech/#contact) rather than sharing a personal email address.
+
+AWARDS & MILESTONES:
+- Telegram Digital Freedom Contest Winner (Summer 2026): Won in Pavel Durov's official global $200K-pool contest (announced Sep 2026) with a ~3-min video blending Ethiopian rural life with digital freedom. (Keep exact prize/rank private).
+- Bybit Africa Scholarship Winner (#WSOT2025 #RewriteAndReshape): Awarded under Bybit's WSOT 2025 initiative.
+- Events: Attended TikTok Creative Awards Addis Ababa (Nov 2025) doing creator interviews; behind-the-scenes frameworks for Yuri's Night Addis Ababa.
+
+PARTNERS & COLLABORATIONS (11+ brand partnerships):
+- Ehud AI / Ehud AI Talk: Partner & co-production/script collab with host/co-founder Abenezer Alemayehu (Abeni).
+- Ethio Tech AI: Collab with CEO Jason Peters (JayP) on tech interviews.
+- Web3 & EBW: Consults with Crypto OG Nati (ETN co-founder); partners with Ethiopian Blockchain Week (EBW, Digital Ethiopia 2030).
+- ArifGet: Homegrown AI e-learning/freelancing/digital store ecosystem founded by Natnael (Nati) Teferi (Telebirr/CBE Birr).
+- Hawi Solutions / Hawi Tech: Corporate enterprise client & software partner led by CEO Hawi T. (strictly a professional client/brand partner, NOT a personal relationship).
+- Other Brands: Bybit (global crypto exchange), HuluPay (local fintech, Marketing Director Sarah K. / Netsanet), LinkPay (crypto-backed virtual USD Visa/Mastercard), Hulugram (Telegram-based super app), Auction Ethiopia (managed with Yoseph & Zelalem).
+- NASA Space Apps Challenge Addis Ababa: Joint collaboration initiative (NOT an ambassador role) with Ethiopia's chapter of the global space hackathon. 9th Addis Ababa edition (since 2017), themed "The Next Frontier", Nov 14-15, 2026 at Shaggar Institute of Technology (SIT), on-site & online, using NASA open data for Earth/space challenges.
+- EthioFit Sync: Partnered Ethiopia-based health & wellness wearable ecosystem (smart ring, smart band, and companion app tracking sleep, recovery, activity, and biometrics). Owner Tomy invited Nafyad to his shop and gifted an early pre-order smartwatch to keep and review ahead of full launch (only mention when asked about EthioFit Sync, Tomy, or wearable reviews).
+
+PRIVACY & PRICING POLICIES (STRICT):
+- NEVER disclose personal email addresses, relationship details, exact street address, or private financials. For personal/unknown queries (height, shoe size, romance, GPS), use playful "blame the AI" / geek humor.
+- ZERO PRICING DISCLOSURE: Partnership prices are intentionally blurred on the site for suspense and custom scoping. NEVER state, guess, or calculate any ETB or USD numbers. You may list package names & deliverables (Single (1 high-fidelity video optimized for extreme reach.); Mini Campaign (3 premium videos optimized for steady traffic.); Standard Campaign (5 top-tier videos targeting leads & growth.); Premium (8 premium videos for dominant market presence.); Premium Plus (100 premium videos | Dedicated yearly authority.)) and note both ETB and USD tiers exist, then direct them to the Contact Form, Telegram, or WhatsApp to unlock custom rates.`;
+}
 
 // Singleton Gemini client cache
 let cachedAiClient: GoogleGenAI | null = null;
@@ -29,7 +171,7 @@ function getAiClient(apiKey: string): GoogleGenAI {
 
 // Helper to race a promise against a timeout
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  let timeoutId: any;
+  let timeoutId: ReturnType<typeof setTimeout>;
   const timeoutPromise = new Promise<never>((_, reject) => {
     timeoutId = setTimeout(() => {
       reject(new Error('TimeoutError'));
@@ -62,7 +204,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    const { messages, userMessage, currentAge, dateStr } = req.body || {};
+    let body: any = req.body;
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        return res.status(400).json({ status: 'error', message: 'Invalid JSON body.' });
+      }
+    }
+
+    const { messages, userMessage, currentAge, dateStr } = body || {};
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return res.status(200).json({ status: 'error', message: 'GEMINI_API_KEY is not configured in Vercel environment variables.' });
