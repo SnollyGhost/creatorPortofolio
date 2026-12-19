@@ -36,7 +36,7 @@ export default function App() {
     if (contactSection) {
       const offset = 80; // Height of the fixed navbar
       const elementPosition = contactSection.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - offset;
+      const offsetPosition = elementPosition + window.scrollY - offset;
 
       window.scrollTo({
         top: offsetPosition,

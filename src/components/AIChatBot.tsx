@@ -247,6 +247,8 @@ export const AIChatBot = () => {
       {/* Trigger Button */}
       <motion.button
         id="ai-bot-trigger"
+        type="button"
+        aria-label={isOpen ? "Close AI chat assistant" : "Open AI chat assistant"}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={() => setIsOpen(!isOpen)}
@@ -287,6 +289,8 @@ export const AIChatBot = () => {
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close chat window"
                 onClick={() => setIsOpen(false)}
                 className="text-white/40 hover:text-white transition-colors"
                 id="close-chat"
@@ -373,6 +377,8 @@ export const AIChatBot = () => {
                 />
                 <button
                   id="send-message"
+                  type="button"
+                  aria-label="Send message"
                   onClick={() => handleSend()}
                   disabled={!input.trim() || isLoading || isStreaming}
                   className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-brand-purple flex items-center justify-center text-white disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 active:scale-95 transition-all"

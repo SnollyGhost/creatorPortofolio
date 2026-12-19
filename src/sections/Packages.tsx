@@ -8,6 +8,24 @@ interface PackagesProps {
   onSelectPackage: (pkgName: string) => void;
 }
 
+const EthiopiaFlag = () => (
+  <svg viewBox="0 0 24 16" className="w-4 h-3 rounded-[1px] shrink-0" aria-hidden="true">
+    <rect width="24" height="5.34" fill="#078930" />
+    <rect y="5.33" width="24" height="5.34" fill="#FCDD09" />
+    <rect y="10.66" width="24" height="5.34" fill="#DA121A" />
+    <circle cx="12" cy="8" r="3.6" fill="#0F47AF" />
+    <circle cx="12" cy="8" r="2" fill="none" stroke="#FCDD09" strokeWidth="0.7" />
+  </svg>
+);
+
+const UsFlag = () => (
+  <svg viewBox="0 0 24 16" className="w-4 h-3 rounded-[1px] shrink-0" aria-hidden="true">
+    <rect width="24" height="16" fill="#B22234" />
+    <path d="M0 2h24M0 4.5h24M0 7h24M0 9.5h24M0 12h24M0 14.5h24" stroke="#FFFFFF" strokeWidth="1.2" />
+    <rect width="10" height="8.5" fill="#3C3B6E" />
+  </svg>
+);
+
 export const Packages = ({ onSelectPackage }: PackagesProps) => {
   const [currency, setCurrency] = React.useState<'ETB' | 'USD'>('ETB');
 
@@ -58,12 +76,7 @@ export const Packages = ({ onSelectPackage }: PackagesProps) => {
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}
-              <img 
-                src="https://flagcdn.com/w40/et.png" 
-                alt="Ethiopia Flag" 
-                className="w-4 h-3 object-cover rounded-[1px] select-none"
-                referrerPolicy="no-referrer"
-              />
+              <EthiopiaFlag />
               <span>ETB (Local)</span>
             </button>
             <button
@@ -80,12 +93,7 @@ export const Packages = ({ onSelectPackage }: PackagesProps) => {
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}
-              <img 
-                src="https://flagcdn.com/w40/us.png" 
-                alt="US Flag" 
-                className="w-4 h-3 object-cover rounded-[1px] select-none"
-                referrerPolicy="no-referrer"
-              />
+              <UsFlag />
               <span>USD (Global)</span>
             </button>
           </motion.div>
@@ -93,8 +101,6 @@ export const Packages = ({ onSelectPackage }: PackagesProps) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 pt-6">
           {PACKAGES.map((pkg, idx) => {
-            const isBlurred = !!pkg.isBlurred;
-
             return (
               <motion.div
                 key={pkg.id}
@@ -150,37 +156,25 @@ export const Packages = ({ onSelectPackage }: PackagesProps) => {
                       </div>
                     )}
 
-                    <div className="text-3xl font-black tracking-tight text-white flex items-baseline drop-shadow-sm relative select-none">
-                      {/* Price text with elegant blur filter for premium curiosity */}
+                    <div className="text-3xl font-black tracking-tight text-white flex items-baseline drop-shadow-sm relative select-none" aria-label="Custom pricing available upon inquiry">
                       {currency === 'ETB' ? (
-                        (() => {
-                          const numericPart = pkg.price.replace(' ETB', '').replace('ETB', '').trim();
-                          return (
-                            <div className="flex items-baseline gap-1.5">
-                              <span className="bg-gradient-to-r from-white to-white/95 bg-clip-text text-transparent blur-[6px] pointer-events-none">
-                                {numericPart}
-                              </span>
-                              <span className="bg-gradient-to-r from-white to-white/95 bg-clip-text text-transparent">
-                                ETB
-                              </span>
-                            </div>
-                          );
-                        })()
+                        <div className="flex items-baseline gap-1.5">
+                          <span aria-hidden="true" className="bg-gradient-to-r from-white to-white/95 bg-clip-text text-transparent blur-[6px] pointer-events-none">
+                            {pkg.maskedEtb}
+                          </span>
+                          <span className="bg-gradient-to-r from-white to-white/95 bg-clip-text text-transparent">
+                            ETB
+                          </span>
+                        </div>
                       ) : (
-                        (() => {
-                          const rawUsd = pkg.usdPriceFormatted || `$${pkg.usdPrice.toLocaleString()}`;
-                          const numericPart = rawUsd.replace('$', '').trim();
-                          return (
-                            <div className="flex items-baseline gap-1">
-                              <span className="bg-gradient-to-r from-white to-white/95 bg-clip-text text-transparent">
-                                $
-                              </span>
-                              <span className="bg-gradient-to-r from-white to-white/95 bg-clip-text text-transparent blur-[6px] pointer-events-none">
-                                {numericPart}
-                              </span>
-                            </div>
-                          );
-                        })()
+                        <div className="flex items-baseline gap-1">
+                          <span className="bg-gradient-to-r from-white to-white/95 bg-clip-text text-transparent">
+                            $
+                          </span>
+                          <span aria-hidden="true" className="bg-gradient-to-r from-white to-white/95 bg-clip-text text-transparent blur-[6px] pointer-events-none">
+                            {pkg.maskedUsd}
+                          </span>
+                        </div>
                       )}
                     </div>
                   </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, useInView, Variants } from "framer-motion";
+import { motion, useInView, useMotionValue, useSpring, Variants } from "framer-motion";
 import { Instagram, Youtube, Facebook, ArrowUpRight, Sparkles, Box } from 'lucide-react';
 import { SOCIAL_LINKS, CREATOR_NAME, STATS, CENTRAL_STATS } from '../lib/data';
 
@@ -97,16 +97,19 @@ const StatItem = ({ value, label }: { value: string, label: string }) => {
 };
 
 export const Hero = () => {
-  const [mousePos, setMousePos] = useState({ x: 400, y: 300 });
-  const [isHovered, setIsHovered] = useState(false);
+  const cursorX = useMotionValue(200);
+  const cursorY = useMotionValue(100);
+  const smoothX = useSpring(cursorX, { damping: 30, stiffness: 120, mass: 0.6 });
+  const smoothY = useSpring(cursorY, { damping: 30, stiffness: 120, mass: 0.6 });
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
+      cursorX.set(e.clientX - 200);
+      cursorY.set(e.clientY - 200);
     };
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  }, [cursorX, cursorY]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -129,13 +132,8 @@ export const Hero = () => {
       
       {/* Interactive Cursor Glow (Spline / Magnific dynamic spotlight style) */}
       <motion.div
-        animate={{
-          x: mousePos.x - 200,
-          y: mousePos.y - 200,
-        }}
-        transition={{ type: 'spring', damping: 30, stiffness: 120, mass: 0.6 }}
-        className="hidden lg:block absolute w-[400px] h-[400px] rounded-full bg-brand-purple/15 blur-[120px] pointer-events-none z-0"
-        style={{ left: 0, top: 0 }}
+        style={{ left: 0, top: 0, x: smoothX, y: smoothY }}
+        className="hidden lg:block absolute w-[400px] h-[400px] rounded-full bg-brand-purple/15 blur-[120px] pointer-events-none z-0 will-change-transform"
       />
 
       {/* Background Atmosphere */}

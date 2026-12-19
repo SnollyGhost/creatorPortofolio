@@ -12,7 +12,7 @@ export const SOCIAL_LINKS = {
 
 export const CENTRAL_STATS = {
   tiktok: {
-    total: 100000,
+    total: 104000,
     gained: 54012, // +54.0K gained over 1 year
     changeLabel: "+54.0K Followers Gained",
     label: "TikTok Followers",
@@ -23,11 +23,11 @@ export const CENTRAL_STATS = {
     monthlyViews: "1M+ views",
   },
   meta: {
-    total: 64000, // Facebook 53K + Instagram 11K
+    total: 65000, // Facebook 54K + Instagram 11K
     gained: 59900, // +59.9K gained over 1 year
     changeLabel: "+59.9K Followers Gained",
     label: "Meta Followers (FB + IG)",
-    facebook: 53000,
+    facebook: 54000,
     instagram: 11000,
     instagramViews: "500K views",
   },
@@ -38,11 +38,11 @@ export const CENTRAL_STATS = {
     label: "YouTube Subscribers",
   },
   videosProducedCount: 500,
-  brandPartnershipsCount: 10,
+  brandPartnershipsCount: 11,
 };
 
 export const STATS = {
-  totalFollowers: "214K",
+  totalFollowers: "219K",
   produced: `${CENTRAL_STATS.videosProducedCount}+`,
 };
 
@@ -70,9 +70,9 @@ Channel Data & Timeline:
 - Official TikTok Handle: @nafyad_ (NafTech).
 - Launch Date: NafTech officially launched in September 2024.
 - Social Presence & Distribution:
-  * Over 214K+ combined followers across fast-growing social media platforms.
-  * TikTok: 100K followers (@nafyad_).
-  * Facebook: 53K followers.
+  * Over 219K+ combined followers across fast-growing social media platforms.
+  * TikTok: 104K followers (@nafyad_).
+  * Facebook: 54K followers.
   * YouTube: 50K subscribers (@NafTech00).
   * Instagram: 11K followers.
 - Successfully created 500+ video assets to date.
@@ -85,7 +85,7 @@ Ecosystem Network & Industry Collaborations:
 - Ehud AI Talk: Maintains an active collaboration with Abenezer Alemayehu (Abeni), the host of Ehud AI Talk, focusing on co-production planning and strategic script engineering.
 - Ethio Tech AI: Established professional relationship with Jason Peters (JayP), the CEO of Ethio Tech AI, collaborating on high-level tech interview content.
 - Web3 Network: Solid connections within the local blockchain community, specifically collaborating with Nati, a well-known Crypto OG and co-founder within the ETN ecosystem. Actively involved with Ethiopian Blockchain Week (EBW)—the premier technology event in Addis Ababa bringing together global leaders, developers, policymakers, and Web3 enthusiasts to focus on DeFi, blockchain development, and digital innovation under the Digital Ethiopia 2030 strategy. High interest in crypto futures trading, actively learning and practicing it as a core skill.
-- Brand Ambassadorships & Partnerships: Active strategic partnerships and content planning campaigns with local platforms, including corporate collaborations with the Auction Ethiopia team (managed alongside contacts Yoseph and Zelalem) to optimize digital ad spend and regional reach. Also collaborates with ArifGet (Ethiopia’s first homegrown, AI-powered digital ecosystem founded by Natnael Teferi integrating e-learning, freelancing marketplace, and digital product store with Telebirr/CBE payment integrations), Bybit, NASA Space Apps Challenge Addis Ababa, Ehud AI, HuluPay, LinkPay, Hawi Solutions, Hulugram, and Ethiopian Blockchain Week (EBW).
+- Brand Ambassadorships & Partnerships: Active strategic partnerships and content planning campaigns with local platforms, including corporate collaborations with the Auction Ethiopia team (managed alongside contacts Yoseph and Zelalem) to optimize digital ad spend and regional reach. Also collaborates with ArifGet (Ethiopia’s first homegrown, AI-powered digital ecosystem founded by Natnael Teferi integrating e-learning, freelancing marketplace, and digital product store with Telebirr/CBE payment integrations), Bybit, NASA Space Apps Challenge Addis Ababa, EthioFit Sync (an Ethiopia-based health and wellness wearable ecosystem featuring a smart ring, smart band, and companion app tracking sleep, recovery, activity, and biometrics; owner Tomy invited Nafyad to his shop and provided a pre-order smartwatch to keep and review ahead of full launch), Ehud AI, HuluPay, LinkPay, Hawi Solutions, Hulugram, and Ethiopian Blockchain Week (EBW).
 
 Aviation & Aerospace Milestones:
 - Space & Tech Events: Heavily involved in regional aerospace community building, including designing behind-the-scenes content frameworks for major tech events like Yuri's Night and digital transformation summits in Addis Ababa.
@@ -155,29 +155,20 @@ export const PACKAGES: {
   id: string;
   name: string;
   videoCount: string;
-  price: string;
-  priceValue: number;
-  usdPrice: number;
-  usdPriceFormatted?: string;
-  originalPriceValue?: number;
-  originalUsdPrice?: number;
+  maskedEtb: string;
+  maskedUsd: string;
   savings?: string;
   description: string;
   features: string[];
   idealFor: string;
   isHighlighted?: boolean;
-  isBlurred?: boolean;
 }[] = [
   {
     id: 'single',
     name: 'Single',
     videoCount: '1 Video',
-    price: '30K ETB',
-    priceValue: 30000,
-    usdPrice: 300,
-    usdPriceFormatted: '$300',
-    originalPriceValue: 38000,
-    originalUsdPrice: 380,
+    maskedEtb: '00K',
+    maskedUsd: '000',
     description: '1 high-fidelity video optimized for extreme reach.',
     features: [
       'Concept & Strategy Script',
@@ -190,12 +181,8 @@ export const PACKAGES: {
     id: 'campaign-3',
     name: 'Mini Campaign',
     videoCount: '3 Videos',
-    price: '75K ETB',
-    priceValue: 75000,
-    usdPrice: 750,
-    usdPriceFormatted: '$750',
-    originalPriceValue: 95000,
-    originalUsdPrice: 950,
+    maskedEtb: '00K',
+    maskedUsd: '000',
     savings: 'Save 17%',
     description: '3 premium videos optimized for steady traffic.',
     features: [
@@ -209,12 +196,8 @@ export const PACKAGES: {
     id: 'campaign-5',
     name: 'Standard Campaign',
     videoCount: '5 Videos',
-    price: '120K ETB',
-    priceValue: 120000,
-    usdPrice: 1200,
-    usdPriceFormatted: '$1.2K',
-    originalPriceValue: 155000,
-    originalUsdPrice: 1550,
+    maskedEtb: '000K',
+    maskedUsd: '0.0K',
     savings: 'Save 20%',
     description: '5 top-tier videos targeting leads & growth.',
     features: [
@@ -229,12 +212,8 @@ export const PACKAGES: {
     id: 'premium',
     name: 'Premium',
     videoCount: '8 Videos',
-    price: '185K ETB',
-    priceValue: 185000,
-    usdPrice: 1850,
-    usdPriceFormatted: '$1.85K',
-    originalPriceValue: 235000,
-    originalUsdPrice: 2350,
+    maskedEtb: '000K',
+    maskedUsd: '0.00K',
     savings: 'Save 23%',
     description: '8 premium videos for dominant market presence.',
     features: [
@@ -248,12 +227,8 @@ export const PACKAGES: {
     id: 'premium-plus',
     name: 'Premium Plus',
     videoCount: '100 Videos',
-    price: '2.1M ETB',
-    priceValue: 2100000,
-    usdPrice: 21000,
-    usdPriceFormatted: '$21K',
-    originalPriceValue: 2500000,
-    originalUsdPrice: 25000,
+    maskedEtb: '0.0M',
+    maskedUsd: '00K',
     savings: 'Save 30%',
     description: '100 premium videos | Dedicated yearly authority.',
     features: [

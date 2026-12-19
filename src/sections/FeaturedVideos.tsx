@@ -135,6 +135,8 @@ export const FeaturedVideos = () => {
                         referrerPolicy="no-referrer"
                       />
                       <button 
+                        type="button"
+                        aria-label="Close video player"
                         onClick={(e) => {
                           e.stopPropagation();
                           setPlayingVideoId(null);

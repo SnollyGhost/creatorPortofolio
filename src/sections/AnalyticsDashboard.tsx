@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useMemo } from 'react';
+import { motion } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Eye, Zap, TrendingUp, Calendar, BarChart3, CheckCircle2, LineChart } from 'lucide-react';
-import { CREATOR_NAME, METRICS, CENTRAL_STATS } from '../lib/data';
+import { TrendingUp, Calendar } from 'lucide-react';
+import { METRICS, CENTRAL_STATS } from '../lib/data';
 import { cn } from '../lib/utils';
 
 export const AnalyticsDashboard = () => {
@@ -10,43 +10,6 @@ export const AnalyticsDashboard = () => {
   const activeMetric = METRICS[activeMetricIdx];
 
   const totalExactFollowers = CENTRAL_STATS.tiktok.total + CENTRAL_STATS.meta.total + CENTRAL_STATS.youtube.total;
-
-  // Live counter states
-  const [liveCount, setLiveCount] = useState(totalExactFollowers);
-  const [countChange, setCountChange] = useState<{ value: number; type: 'add' | 'sub' } | null>(null);
-  const [flashColor, setFlashColor] = useState<'none' | 'green' | 'red'>('none');
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const isAdd = Math.random() < 0.72; // More likely to add than deduct
-      let changeVal = 0;
-      
-      if (isAdd) {
-        changeVal = Math.floor(Math.random() * 8) + 3; // +3 to +10 followers
-        setLiveCount(prev => prev + changeVal);
-        setCountChange({ value: changeVal, type: 'add' });
-        setFlashColor('green');
-      } else {
-        changeVal = Math.floor(Math.random() * 3) + 1; // -1 to -3 followers
-        setLiveCount(prev => prev - changeVal);
-        setCountChange({ value: changeVal, type: 'sub' });
-        setFlashColor('red');
-      }
-
-      const timer = setTimeout(() => {
-        setCountChange(null);
-        setFlashColor('none');
-      }, 1600);
-
-      return () => clearTimeout(timer);
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const formatNumber = (num: number) => {
-    return (num / 1000).toFixed(1) + 'K';
-  };
 
   const formatChartYAxis = (num: number) => {
     if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
@@ -87,45 +50,23 @@ export const AnalyticsDashboard = () => {
           <motion.div
              initial={{ opacity: 0 }}
              whileInView={{ opacity: 1 }}
+             viewport={{ once: true }}
              className="glass px-6 py-4 rounded-2xl flex items-center gap-6 border-white/5 bg-white/[0.02]"
           >
             <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_rgba(52,211,153,0.8)]" />
+              <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.6)]" />
               <div className="flex flex-col">
-                <span className="text-[10px] font-sans uppercase tracking-[0.2em] text-white/70 font-bold">Live Pulse</span>
-                <span className="text-[9px] text-white/40">Verified Audience</span>
+                <span className="text-[10px] font-sans uppercase tracking-[0.2em] text-white/70 font-bold">Verified Reach</span>
+                <span className="text-[9px] text-white/40">Across 4 Platforms</span>
               </div>
             </div>
             <div className="flex items-center gap-4 border-l border-white/10 pl-6">
               <div className="text-right">
                 <div className="text-[10px] text-white/40 uppercase font-bold tracking-widest">Total Followers</div>
-                <div className="flex items-center gap-2 mt-0.5 justify-end">
-                  <span className={cn(
-                    "text-xl font-display font-bold tracking-tight transition-colors duration-300",
-                    flashColor === 'green' ? "text-emerald-400" : flashColor === 'red' ? "text-rose-400" : "text-white"
-                  )}>
-                    {liveCount.toLocaleString()}
+                <div className="flex items-center gap-1 mt-0.5 justify-end">
+                  <span className="text-xl font-display font-bold tracking-tight text-white">
+                    {totalExactFollowers.toLocaleString()}+
                   </span>
-                  
-                  <div className="relative w-8 h-5 overflow-hidden flex items-center">
-                    <AnimatePresence mode="wait">
-                      {countChange && (
-                        <motion.span
-                          key={liveCount}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -8 }}
-                          transition={{ duration: 0.3 }}
-                          className={cn(
-                            "absolute text-xs font-mono font-bold",
-                            countChange.type === 'add' ? "text-emerald-400" : "text-rose-400"
-                          )}
-                        >
-                          {countChange.type === 'add' ? `+${countChange.value}` : `-${countChange.value}`}
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                  </div>
                 </div>
               </div>
             </div>

@@ -18,6 +18,7 @@ import arifGetLogo from '../assets/arifget.svg';
 import linkPayLogo from '../assets/linkpay.webp';
 import hulugramLogo from '../assets/hulugram.svg';
 import nasaSpaceAppsLogo from '../assets/nasa_space_apps.png';
+import ethiofitSyncLogo from '../assets/ethiofit_sync.png';
 
 // Import new custom covers
 import ehudAiCover from '../assets/covers/ehud-ai.webp';
@@ -72,21 +73,13 @@ export interface Package {
   name: string;
   title?: string;
   videoCount?: string;
-  priceLabel?: string;
-  price: string;
-  priceValue: number; // Numeric ETB value for conversion
-  usdPrice: number; // Global USD rate
-  usdPriceFormatted?: string; // Custom formatted USD rate for Option B
-  originalPriceValue?: number; // Original ETB value for discount display
-  originalUsdPrice?: number; // Original USD rate for discount display
+  maskedEtb: string;
+  maskedUsd: string;
   savings?: string;
-  priceSuffix?: string;
   description: string;
   features: string[];
   idealFor: string;
   isHighlighted?: boolean;
-  isCustomPricing?: boolean;
-  isBlurred?: boolean;
 }
 
 export const NICHES = [
@@ -237,7 +230,7 @@ export const METRICS: Metric[] = [
     isPositive: true,
     platformDetails: `Combined Meta audience: ${(CENTRAL_STATS.meta.facebook / 1000).toFixed(1).replace(/\.0$/, '')}K Facebook followers + ${(CENTRAL_STATS.meta.instagram / 1000).toFixed(1).replace(/\.0$/, '')}K Instagram followers.`,
     breakdown: [
-      { label: 'Facebook', value: '53K' },
+      { label: 'Facebook', value: '54K' },
       { label: 'Instagram', value: '11K' },
       { label: 'Reels Views', value: '500K+' },
       { label: 'High Intent', value: 'Active' },
@@ -290,6 +283,7 @@ export const BRANDS = [
   { name: 'ArifGet', logo: arifGetLogo },
   { name: 'Bybit', logo: bybitLogo },
   { name: 'NASA Space Apps', logo: nasaSpaceAppsLogo },
+  { name: 'EthioFit Sync', logo: ethiofitSyncLogo },
   { name: 'Ehud AI', logo: ehudAiLogo },
   { name: 'Auction Ethiopia', logo: auctionEthiopiaLogo },
   { name: 'Hawi Solutions', logo: hawiLogo },
@@ -297,47 +291,4 @@ export const BRANDS = [
   { name: 'LinkPay', logo: linkPayLogo },
   { name: 'Hulugram', logo: hulugramLogo },
   { name: 'EBW', logo: ebwLogo },
-];
-
-export const TESTIMONIALS = [
-  {
-    id: 't1',
-    name: 'Hawi T.',
-    role: 'CEO, Hawi Tech',
-    text: "Nafyad's ability to translate complex software concepts into engaging visual narratives is unmatched. He didn't just showcase our product; he explained our vision.",
-    image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150&h=150',
-  },
-  {
-    id: 't2',
-    name: 'Abenezer Alemayehu',
-    role: 'Co-founder, Ehud AI',
-    text: "Working with NafTech changed how we perceive content. The retention rates on our campaign were double what we saw with traditional marketing agencies.",
-    image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=150&h=150',
-  },
-  {
-    id: 't3',
-    name: 'Netsanet',
-    role: 'Marketing Director, HuluPay',
-    text: 'Sharp, technical, and aesthetically superior. Nafyad understands the intersection of finance and technology like no other creator in the region.',
-    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150&h=150',
-  },
-];
-
-export const FAQS = [
-  {
-    question: 'What is your typical turnaround time?',
-    answer: 'For a single video, turnaround is typically 3-5 business days. For larger campaigns, we work on a 2-4 week production cycle depending on complexity.'
-  },
-  {
-    question: 'Do you offer whitelisting rights?',
-    answer: 'Yes, whitelisting and usage rights for paid social ads are available as an add-on for Single & Mini Campaign, and included by default in our Premium packages.'
-  },
-  {
-    question: 'Can you handle hardware product photography?',
-    answer: 'Absolutely. We have a dedicated studio setup specifically for high-fidelity macro hardware reviews and tech "B-Roll" sequences.'
-  },
-  {
-    question: 'How do you measure campaign success?',
-    answer: 'We provide detailed performance logs after 30 days, including engagement rates, viral coefficient, and link-click conversion metrics.'
-  }
 ];

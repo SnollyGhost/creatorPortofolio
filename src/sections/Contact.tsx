@@ -2,9 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from "framer-motion";
 import { Mail, MessageSquare, Instagram, Facebook, Youtube, Linkedin, Send, ArrowUpRight, CheckCircle2, AlertCircle, ChevronDown } from 'lucide-react';
 import { BUSINESS_EMAIL, SOCIAL_LINKS, CREATOR_NAME, PACKAGES } from '../lib/data';
-import { db, OperationType, handleFirestoreError } from '../lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { escapeHtml } from '../lib/utils';
 
 const TiktokIcon = ({ className }: { className?: string }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24">
@@ -49,7 +46,7 @@ export const Contact = ({ selectedPackage }: ContactProps) => {
       if (sectionRef.current) {
         const offset = 80; // Height of fixed navbar
         const elementPosition = sectionRef.current.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - offset;
+        const offsetPosition = elementPosition + window.scrollY - offset;
         window.scrollTo({
           top: offsetPosition,
           behavior: 'smooth'
@@ -60,86 +57,49 @@ export const Contact = ({ selectedPackage }: ContactProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.phone || !formData.package) {
-      setErrorMessage('Please fill in all required fields (Identity, POC, Phone, Package)');
+    if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim() || !formData.package.trim()) {
+      setErrorMessage('Please fill in all required fields (Name, Email, Phone, Package)');
       setStatus('error');
       return;
     }
 
     setStatus('submitting');
+    setErrorMessage('');
     try {
-      // Clean and escape inputs to prevent HTML/XSS injection
-      const sanitizedData = {
-        name: escapeHtml(formData.name.trim()),
-        email: escapeHtml(formData.email.trim()),
-        phone: escapeHtml(formData.phone.trim()),
-        company: escapeHtml(formData.company.trim()),
-        package: escapeHtml(formData.package.trim()),
-        message: escapeHtml(formData.message.trim()),
+      // Send clean trimmed strings; HTML escaping is performed strictly on the server
+      const payload = {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        company: formData.company.trim(),
+        package: formData.package.trim(),
+        message: formData.message.trim(),
         preferredMethod: formData.preferredMethod
       };
 
-      // 1. Save to Firestore (with 3.5s timeout and automatic fallback)
-      let savedToFirestore = false;
-      try {
-        const firestorePromise = addDoc(collection(db, 'inquiries'), {
-          ...sanitizedData,
-          status: 'pending',
-          createdAt: serverTimestamp()
-        }).then(() => {
-          savedToFirestore = true;
-          console.log('Inquiry saved to Firestore successfully.');
-        });
+      const response = await fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
 
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Firestore operation timed out after 3.5 seconds.')), 3500)
+      const responseData = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          responseData?.message ||
+          `Unable to send message right now. Please reach out directly via Telegram, WhatsApp, or ${BUSINESS_EMAIL}`
         );
-
-        await Promise.race([firestorePromise, timeoutPromise]);
-      } catch (dbError: any) {
-        console.warn('Firestore Error/Timeout: Proceeding to fallback email notification.', dbError);
-      }
-
-      // 2. Trigger Email Notification via Backend
-      let notifiedViaEmail = false;
-      try {
-        const response = await fetch('/api/notify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(sanitizedData)
-        });
-        
-        const responseData = await response.json().catch(() => ({}));
-        
-        if (response.ok) {
-          notifiedViaEmail = true;
-          console.log('Notification email triggered successfully.');
-        } else {
-          console.warn('Notification service error:', responseData);
-        }
-      } catch (notifyError) {
-        console.warn('Notification service unreachable.', notifyError);
-      }
-
-      // If both channels failed, notify user
-      if (!savedToFirestore && !notifiedViaEmail) {
-        throw new Error('Transmission failed. Both the database and notification channels are offline. Please reach out directly via Telegram, WhatsApp, or ' + BUSINESS_EMAIL);
       }
 
       setStatus('success');
     } catch (error: any) {
-      console.error('Submission Error:', error);
       setStatus('error');
-      setErrorMessage(error instanceof Error ? error.message : 'Transmission failed. Direct email: ' + BUSINESS_EMAIL);
-      
-      // Only report to handleFirestoreError if it's a Firestore-related error that wasn't already handled
-      if (error?.code?.startsWith('firestore/') || error?.message?.includes('Database access denied')) {
-        try {
-          handleFirestoreError(error, OperationType.CREATE, 'inquiries');
-        } catch (e) {
-          // Ignore secondary error from handler
-        }
-      }
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : `Transmission failed. Direct email: ${BUSINESS_EMAIL}`
+      );
     }
   };
 
@@ -226,15 +186,16 @@ export const Contact = ({ selectedPackage }: ContactProps) => {
 
               <div className="flex gap-4">
                 {[
-                  { Icon: TiktokIcon, link: SOCIAL_LINKS.tiktok },
-                  { Icon: Youtube, link: SOCIAL_LINKS.youtube },
-                  { Icon: Facebook, link: SOCIAL_LINKS.facebook },
-                  { Icon: Instagram, link: SOCIAL_LINKS.instagram },
-                  { Icon: Linkedin, link: SOCIAL_LINKS.linkedin },
+                  { Icon: TiktokIcon, link: SOCIAL_LINKS.tiktok, label: 'TikTok' },
+                  { Icon: Youtube, link: SOCIAL_LINKS.youtube, label: 'YouTube' },
+                  { Icon: Facebook, link: SOCIAL_LINKS.facebook, label: 'Facebook' },
+                  { Icon: Instagram, link: SOCIAL_LINKS.instagram, label: 'Instagram' },
+                  { Icon: Linkedin, link: SOCIAL_LINKS.linkedin, label: 'LinkedIn' },
                 ].map((item, idx) => (
                    <motion.a
-                    key={idx}
+                    key={item.label}
                     href={item.link}
+                    aria-label={`Follow ${CREATOR_NAME} on ${item.label}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     initial={{ opacity: 0, scale: 0.5 }}
