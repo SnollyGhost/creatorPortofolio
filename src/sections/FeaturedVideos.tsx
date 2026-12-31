@@ -26,20 +26,16 @@ export const FeaturedVideos = () => {
     if (platform === 'tiktok') {
       // Regex to extract numeric ID from various TikTok URL formats
       const match = url.match(/\/video\/(\d+)/);
-      if (match && match[1]) {
-        return `https://www.tiktok.com/embed/v2/${match[1]}`;
-      }
-      
-      // Fallback for short URLs or missing /video/ path
-      const parts = url.split('/').filter(Boolean);
-      const lastPart = parts[parts.length - 1].split('?')[0];
-      return `https://www.tiktok.com/embed/v2/${lastPart}`;
+      const id = match?.[1] || url.split('/').filter(Boolean).pop()?.split('?')[0] || '';
+      // Official inline player v1 (avoids /embed/v2 redirect wall)
+      return `https://www.tiktok.com/player/v1/${id}?autoplay=1&rel=0&music_info=0&description=0&controls=1`;
     }
     if (platform === 'instagram') {
-      // Handle /p/, /reel/, and /reels/ paths
-      const match = url.match(/\/(?:p|reel|reels)\/([^/?#]+)/);
-      if (match && match[1]) {
-        return `https://www.instagram.com/p/${match[1]}/embed`;
+      // Preserve /reel/ vs /p/ path for proper inline embed rendering
+      const match = url.match(/\/(p|reel|reels)\/([^/?#]+)/);
+      if (match && match[2]) {
+        const type = match[1] === 'reels' ? 'reel' : match[1];
+        return `https://www.instagram.com/${type}/${match[2]}/embed/`;
       }
       return url;
     }
@@ -68,7 +64,7 @@ export const FeaturedVideos = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-4xl md:text-7xl font-display font-light text-gradient leading-[0.9] mb-4"
+              className="text-4xl md:text-7xl font-display font-light text-gradient leading-[1.12] pb-1.5 mb-3"
             >
               High Res <span className="italic font-serif text-brand-offwhite">Storytelling</span>
             </motion.h2>
@@ -79,7 +75,7 @@ export const FeaturedVideos = () => {
               transition={{ delay: 0.1 }}
               className="text-white/40 text-sm md:text-base font-light max-w-md"
             >
-              Strategic vertical content designed for maximum retention across TikTok, YouTube, and Meta platforms.
+              High-retention videos across TikTok, YouTube & Meta.
             </motion.p>
           </div>
 
@@ -130,9 +126,10 @@ export const FeaturedVideos = () => {
                       <iframe
                         src={getEmbedUrl(video.url, video.platform)}
                         className="w-full h-full border-0"
-                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture; web-share"
                         allowFullScreen
-                        referrerPolicy="no-referrer"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        title={video.title}
                       />
                       <button 
                         type="button"

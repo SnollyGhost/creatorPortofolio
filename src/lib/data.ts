@@ -23,7 +23,7 @@ import ethiofitSyncLogo from '../assets/ethiofit_sync.png';
 // Import new custom covers
 import ehudAiCover from '../assets/covers/ehud-ai.webp';
 import v22OspreyCover from '../assets/covers/V22-Osprey.webp';
-import bestAiToolsCover from '../assets/covers/Best_AI_Tools.jpg';
+import bestAiToolsCover from '../assets/covers/Best_AI_Tools.webp';
 import telegramCover from '../assets/covers/telegram-premium.webp';
 import satelliteCover from '../assets/covers/satellite.webp';
 import astronautCover from '../assets/covers/astronaut.webp';
@@ -87,7 +87,7 @@ export const NICHES = [
     id: 'tech',
     title: 'TechTruth',
     subtitle: 'AI, Robotics & Local Trends',
-    description: 'Exploring AI, robotics, helper bots, and general technology topics on both local and global scales.',
+    description: 'AI tools, robotics, and global tech trends.',
     metric: '94% Retention',
     color: 'from-blue-500 to-cyan-400',
   },
@@ -95,7 +95,7 @@ export const NICHES = [
     id: 'space',
     title: 'Spaceverse',
     subtitle: 'Aerospace & Satellites',
-    description: 'Research-driven exploration of aerospace, satellites, and the future of space exploration.',
+    description: 'Aerospace, satellites, and the future of space.',
     metric: '4.2M Reach',
     color: 'from-purple-600 to-pink-500',
   },
@@ -103,7 +103,7 @@ export const NICHES = [
     id: 'crypto',
     title: 'Cryptospace',
     subtitle: 'Updates, News & People',
-    description: 'Discussing new updates, key incidents, and the people shaping the blockchain and crypto world.',
+    description: 'Blockchain updates, builders, and digital finance.',
     metric: 'Top 1% Engagement',
     color: 'from-amber-500 to-orange-400',
   },

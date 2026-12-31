@@ -36,13 +36,13 @@ export const AnalyticsDashboard = () => {
               className="text-brand-purple font-display font-medium tracking-widest uppercase text-[11px] mb-4 flex items-center gap-2"
             >
               <Calendar className="w-3.5 h-3.5" />
-              Audience Performance Analytics
+              Analytics
             </motion.div>
             <motion.h2
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-4xl md:text-7xl font-display font-light text-gradient !leading-[0.9]"
+              className="text-4xl md:text-7xl font-display font-light text-gradient leading-[1.12] pb-1.5"
             >
               The <span className="italic font-serif text-brand-offwhite">Data</span> Difference
             </motion.h2>
@@ -130,17 +130,13 @@ export const AnalyticsDashboard = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 md:gap-6 mb-6 md:mb-8">
             <div>
               <div className="flex items-center gap-3">
-                <h3 className="text-2xl font-display font-bold mb-1">{activeMetric.label}</h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-brand-purple/20 text-brand-purple border border-brand-purple/30">
-                  {activeMetric.period || 'Audience Breakdown'}
-                </span>
+                <h3 className="text-2xl font-display font-bold">{activeMetric.label}</h3>
               </div>
-              <p className="text-white/50 text-sm mt-1">{activeMetric.platformDetails || 'Monthly audience view trajectory across platforms.'}</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="px-3.5 py-1.5 rounded-lg bg-brand-purple/15 text-brand-purple border border-brand-purple/30 text-xs font-bold uppercase tracking-widest flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5" />
-                Audience Growth Trajectory
+                12-Month Growth
               </span>
             </div>
           </div>

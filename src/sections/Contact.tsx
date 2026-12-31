@@ -141,7 +141,7 @@ export const Contact = ({ selectedPackage }: ContactProps) => {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="text-4xl md:text-7xl font-display font-light text-gradient !leading-[0.9] mb-6"
+                className="text-4xl md:text-7xl font-display font-light text-gradient leading-[1.12] pb-1.5 mb-5"
               >
                 READY TO <span className="italic font-serif text-brand-offwhite">GROW?</span>
               </motion.h2>
@@ -151,7 +151,7 @@ export const Contact = ({ selectedPackage }: ContactProps) => {
                 viewport={{ once: true }}
                 className="text-white/40 text-sm md:text-base font-light mb-8 md:mb-12 max-w-md"
               >
-                Ready to work together? Send a quick message or choose your preferred chat app below.
+                Send a brief or message me directly.
               </motion.p>
 
               <div className="space-y-6 md:space-y-12 mb-10 md:mb-16">
@@ -319,8 +319,8 @@ export const Contact = ({ selectedPackage }: ContactProps) => {
                     </div>
                   </div>
                   
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1 min-w-0">
                       <label className="text-[10px] uppercase font-bold tracking-widest text-white/40 ml-1">Entity (Optional)</label>
                       <input 
                         type="text" 
@@ -330,7 +330,7 @@ export const Contact = ({ selectedPackage }: ContactProps) => {
                         placeholder="Company" 
                       />
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <label className="text-[10px] uppercase font-bold tracking-widest text-white/40 ml-1">Project Selection</label>
                       <div className="relative">
                         <select 
@@ -386,7 +386,7 @@ export const Contact = ({ selectedPackage }: ContactProps) => {
 
           <footer className="mt-14 pt-8 md:mt-32 md:pt-12 border-t border-white/5 text-center">
              <div className="text-white/60 text-xs md:text-sm font-mono tracking-widest uppercase">
-                &copy; {new Date().getFullYear()} {CREATOR_NAME} &bull; All Rights Reserved
+                &copy; {Math.max(2027, new Date().getFullYear())} {CREATOR_NAME} &bull; All Rights Reserved
              </div>
           </footer>
         </div>

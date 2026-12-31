@@ -53,7 +53,7 @@ By combining his background in computer science with creative video editing, Naf
 Background & Education:
 - Full Name: Nafyad Dechasa Geleta.
 - Preferred Name: Naf.
-- B.S. in Computer Science from Unity University, graduating with an outstanding 3.9 CGPA.
+- B.S. in Computer Science from Unity University, graduating with Very Great Distinction (3.9 CGPA).
 - Originally comes from Adama, where he spent most of his life. He relocated to Addis Ababa about 2 months ago and is now primarily working out of Addis Ababa.
 - Born on May 27, 2001.
 - Character: A pure computer geek who thrives on highly technical, problem-solving work. He loves to build reusable systems, not just brainstorm one-off content ideas.
@@ -80,6 +80,8 @@ Channel Data & Timeline:
 Awards, Honors & Global Contests:
 - Telegram Digital Freedom Contest Winner (Summer 2026): Winner in the official Telegram Digital Freedom Contest launched directly by Telegram founder Pavel Durov from an international $200,000 prize pool. The competition challenged global creators to highlight privacy, decentralized communication, censorship resistance, and fighting tech monopoly control. Nafyad submitted a ~3-minute short-form video that masterfully blended Ethiopian rural culture and traditional life with digital freedom concepts, earning a winning spot announced in early September 2026. (Specific individual award amount and exact ranking are kept private).
 - Bybit Africa Scholarship Winner (#WSOT2025 #RewriteAndReshape): Winner and recipient of the Bybit Africa Scholarship Program organized under Bybit's global WSOT 2025 (World Series of Trading) initiative (#WSOT2025 #RewriteAndReshape), supporting top African tech creators and academic talents with funding and educational backing.
+- ENEC / Russian Government Quota Nuclear Scholarship (Ural Federal University, Yekaterinburg): Selected through the Ethiopian Nuclear Energy Commission (ENEC) under the Russian Government Quota scholarship program to train specialists for Ethiopia's future nuclear energy and technology projects. Selection involved competitive ENEC screening, academic/profile review (BSc CS, Very Great Distinction, 3.9 GPA, recommendation letters), portal submission & verification, medical clearance, certified Russian translations, and official Russian Ministry referral placing Nafyad at Ural Federal University (UrFU). Program structure: Year 1 full-time Russian language & academic preparatory faculty at UrFU, followed by Years 2-3 full-time MSc in 14.04.02 Nuclear Physics and Technologies (core areas: advanced math, nuclear physics, neutron transport theory, radiochemistry, nuclear power/reactor basics, radioactive waste handling, and computational modeling/safety analysis; exact track such as Radiation Safety Technologies or Physics of High-energy Processes depends on departmental placement). Funding covers full tuition for both the preparatory year and 2-year MSc (per standard Russian House Ethiopia guidance, flights, lodging, insurance, and visa fees are typically student-paid, while Rosatom's guide lists a modest monthly stipend of ~$30-$200 USD equivalent plus practical training opportunities). Ties into the March 2026 ENEC-Rosatom Strategic Roadmap covering cooperation toward two 1,200 MWe reactors targeted for 2032-2034, medical isotopes, and joint specialist training.
+- RNEA Ambassador 2026/2027 (SMM Team): Selected after three competitive recruitment stages (application, task assessment, and interview) as one of 31 new ambassadors from 23 countries and 14 universities, serving on the Social Media Marketing (SMM) Team ("Connected by atoms, driven by youth!").
 
 Ecosystem Network & Industry Collaborations:
 - Ehud AI Talk: Maintains an active collaboration with Abenezer Alemayehu (Abeni), the host of Ehud AI Talk, focusing on co-production planning and strategic script engineering.
@@ -144,12 +146,12 @@ Core Pillars:
 - Cryptospace: Discussing new updates, incidents, and people shaping the blockchain and crypto world.
 - Spaceverse: Exploring aerospace, satellites, and the future of space exploration.
 
-Partnership Packages:
-- Single: 1 video asset, research, concept, editing, captions (Pricing is strictly confidential & unlocked upon direct inquiry).
-- Mini Campaign: 3 video assets, concept, editing, captions (Pricing is strictly confidential & unlocked upon direct inquiry).
-- Standard Campaign: 5 video assets, concept, editing, captions (Pricing is strictly confidential & unlocked upon direct inquiry).
-- Premium: 8 video assets/month, dedicated playlist, monthly planning (Pricing is strictly confidential & unlocked upon direct inquiry).
-- Premium Plus | Yearly Partnership: 100 video assets/year, long-term brand partnership, deep consistency (Pricing is strictly confidential & unlocked upon direct inquiry).`;
+Partnership Packages (Visitors pick the package/benefits they want, then message Nafyad directly on Telegram/WhatsApp or fill out the Send a Message form and choose their package under Project Selection for custom pricing tailored to scope, deliverables, and usage rights):
+- Single: 1 video asset, research, concept, editing, captions.
+- Mini Campaign: 3 video assets, concept, editing, captions.
+- Standard Campaign: 5 video assets, concept, editing, captions.
+- Premium: 8 video assets/month, dedicated playlist, monthly planning.
+- Premium Plus | Yearly Partnership: 100 video assets/year, long-term brand partnership, deep consistency.`;
 
 export const PACKAGES: {
   id: string;

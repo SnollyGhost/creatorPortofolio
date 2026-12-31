@@ -24,7 +24,7 @@ export const ExpertisePillars = () => {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-7xl font-display font-light text-gradient leading-[0.9]"
+            className="text-4xl md:text-7xl font-display font-light text-gradient leading-[1.12] pb-1.5"
           >
             The <span className="italic font-serif text-brand-offwhite">Three Universes</span> of Impact
           </motion.h2>
