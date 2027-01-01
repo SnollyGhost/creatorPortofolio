@@ -143,9 +143,26 @@
     <script>
       // Prevent flash of plain-text static HTML in JS-enabled browsers while keeping it 100% visible to non-JS crawlers & AI bots
       document.documentElement.classList.add('js-booting');
+      (function() {
+        var shown = false;
+        function showBootRetry() {
+          if (shown || window.__NAFYAD_BOOTED__) return;
+          var btn = document.getElementById('js-boot-retry');
+          if (!btn) return;
+          shown = true;
+          btn.style.display = 'inline-block';
+        }
+        window.addEventListener('error', function(e) {
+          if (window.__NAFYAD_BOOTED__ || !e) return;
+          var origin = window.location.origin;
+          var isLocalScript = e.target && e.target.tagName === 'SCRIPT' && (!e.target.src || e.target.src.indexOf(origin) === 0);
+          var isLocalRuntime = e.filename && e.filename.indexOf(origin) === 0;
+          if (isLocalScript || isLocalRuntime) showBootRetry();
+        }, true);
+      })();
     </script>
     <style>
-      html.js-booting #static-seo-shell { display: none; }
+      html.js-booting #static-seo-shell { display: none !important; }
       #js-boot-splash { display: none; }
       html.js-booting #js-boot-splash {
         display: flex;
@@ -165,9 +182,19 @@
     <div id="root">
       <!-- Seamless dark splash shown only for the brief moment while JS initializes -->
       <div id="js-boot-splash" aria-hidden="true">
-        <div style="text-align:center;animation:bootPulse 1.6s ease-in-out infinite;">
-          <div style="font-family:'Space Grotesk',system-ui,sans-serif;font-size:20px;font-weight:700;letter-spacing:0.35em;color:#f5f5f5;text-transform:uppercase;">NAFYAD</div>
-          <div style="width:42px;height:2px;margin:12px auto 0;border-radius:999px;background:linear-gradient(90deg,#9333ea,#3b82f6);"></div>
+        <div style="text-align:center;">
+          <div style="animation:bootPulse 1.6s ease-in-out infinite;">
+            <div style="font-family:'Space Grotesk',system-ui,sans-serif;font-size:20px;font-weight:700;letter-spacing:0.35em;color:#f5f5f5;text-transform:uppercase;">NAFYAD</div>
+            <div style="width:42px;height:2px;margin:12px auto 0;border-radius:999px;background:linear-gradient(90deg,#9333ea,#3b82f6);"></div>
+          </div>
+          <button
+            id="js-boot-retry"
+            type="button"
+            onclick="window.location.reload()"
+            style="display:none;margin-top:24px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#f5f5f5;font-family:Inter,system-ui,sans-serif;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;"
+          >
+            Tap to reload
+          </button>
         </div>
       </div>
 

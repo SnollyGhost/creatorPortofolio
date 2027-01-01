@@ -21,7 +21,7 @@ export const AIChatBot = () => {
     {
       role: "model",
       content:
-        "Ask me about Nafyad’s work, content strategy, services, or how to build a sharper tech brand.",
+        "I’m Nafyad’s AI twin—ask me anything about his work, awards, tech gear, partnerships, or how to collaborate.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -239,7 +239,7 @@ export const AIChatBot = () => {
             className="fixed bottom-20 right-6 z-50 bg-brand-purple text-white px-4 py-2 rounded-2xl rounded-br-none shadow-xl text-xs font-medium cursor-pointer"
             onClick={() => setIsOpen(true)}
           >
-            How can I help you?
+            Ask my AI twin
           </motion.div>
         )}
       </AnimatePresence>
@@ -284,7 +284,7 @@ export const AIChatBot = () => {
                   </div>
                   <div className="text-[10px] text-brand-purple font-medium flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />
-                    Online & Ready
+                    Live AI Twin
                   </div>
                 </div>
               </div>
